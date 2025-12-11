@@ -1,0 +1,12 @@
+services:
+  web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.lean
+    container_name: sponsor_matcher_web
+    env_file: .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data:rw
+    restart: unless-stopped

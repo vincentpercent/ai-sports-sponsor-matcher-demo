@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+  <h2>Анализ компаний и генерация офферов</h2>
+  <p>Введите ваши данные — они попадут в подпись писем от имени демо-платформы для спонсорства спортивных мероприятий. Затем выберите компании для обработки.</p>
+
+  <form id="runForm" action="/run" method="post">
+    <div class="grid">
+      <div>
+        <label for="user_full_name">Ваше ФИО:</label>
+        <input type="text" id="user_full_name" name="user_full_name" required placeholder="Иванов Иван Иванович" />
+      </div>
+      <div>
+        <label for="user_position">Ваша должность:</label>
+        <input type="text" id="user_position" name="user_position" required placeholder="Менеджер по развитию" />
+      </div>
+    </div>
+
+    <div class="companies">
+      <div class="companies-head">
+        <h3>Компании (всего {{ total }})</h3>
+        <label class="chk">
+          <input type="checkbox" id="checkAll" checked />
+          <span>Выбрать все</span>
+        </label>
+      </div>
+
+      {% if companies %}
+        <ul class="company-list">
+          {% for c in companies %}
+            <li>
+              <label class="chk">
+                <input type="checkbox" name="sel" value="{{ loop.index0 }}" checked />
+                <span><strong>{{ c.name }}</strong>
+                  <span class="muted">• {{ c.region or "-" }} • {{ c.industry or "-" }}</span>
+                </span>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Компании не найдены. Убедитесь, что файл <code>database_example.xlsx</code> в папке <code>/data</code>.</p>
+      {% endif %}
+    </div>
+
+    <button type="submit">🚀 Запустить анализ</button>
+  </form>
+  <p class="hint">Файл <code>database_example.xlsx</code> должен находиться в папке <code>/data</code>.</p>
+</section>
+
+<!-- Оверлей-лоадер -->
+<div id="loader" class="loader-overlay hidden">
+  <div class="spinner"></div>
+  <div class="loader-text">Идёт сбор данных и подготовка офферов…</div>
+</div>
+
+<script>
+  // Выделение всех чекбоксов
+  const checkAll = document.getElementById('checkAll');
+  if (checkAll) {
+    checkAll.addEventListener('change', () => {
+      document.querySelectorAll('input[name="sel"]').forEach(cb => cb.checked = checkAll.checked);
+    });
+  }
+  // Показать лоадер на отправке формы
+  const form = document.getElementById('runForm');
+  form.addEventListener('submit', () => {
+    document.getElementById('loader').classList.remove('hidden');
+  });
+</script>
+{% endblock %}

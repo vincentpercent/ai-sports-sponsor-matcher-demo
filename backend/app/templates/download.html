@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+  <h2>Экспорт готов</h2>
+  <p>Файлы сохранены в <code>{{ dir }}</code> как <code>profiles.json</code> и <code>profiles.xlsx</code>.</p>
+  <p class="hint">Открой каталог на сервере: <code>ls -la {{ dir }}</code></p>
+  <a href="/" class="button">← На главную</a>
+</section>
+{% endblock %}

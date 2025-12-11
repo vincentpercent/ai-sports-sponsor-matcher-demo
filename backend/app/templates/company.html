@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+{% block content %}
+<article class="card">
+  <header class="card-head">
+    <div>
+      <h2>{{ p.company.name }}</h2>
+      <div class="muted">{{ p.company.industry or "—" }} • {{ p.company.region or "—" }}</div>
+    </div>
+  </header>
+
+  <section>
+    <h3>Ключевые факты</h3>
+    <ul class="facts">
+      <li><strong>Сайт:</strong>
+        {% if p.website_facts.get('site') %}
+          <a href="{{ p.website_facts.get('site') }}" target="_blank" rel="noopener">{{ p.website_facts.get('site') }}</a>
+        {% else %}
+          <span class="muted">не найден</span>
+        {% endif %}
+      </li>
+      <li><strong>Заметные страницы:</strong>
+        {% if p.website_facts.get('top_pages') %}
+          <ul class="inline">
+            {% for u in p.website_facts.get('top_pages') %}
+              <li><a href="{{ u }}" target="_blank" rel="noopener">{{ u }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span class="muted">нет данных</span>
+        {% endif %}
+      </li>
+    </ul>
+  </section>
+
+  {% if p.subsidiaries %}
+  <section>
+    <h3>Дочерние компании / бренды (по источникам)</h3>
+    <ul>
+      {% for s in p.subsidiaries %}
+        <li>
+          {% if s.source %}
+            <a href="{{ s.source }}" target="_blank" rel="noopener">{{ s.note or s.source }}</a>
+          {% else %}
+            {{ s.note }}
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if p.news %}
+  <section>
+    <h3>Последние новости</h3>
+    <ul>
+      {% for n in p.news %}
+        <li><a href="{{ n.url }}" target="_blank" rel="noopener">{{ n.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section>
+    <h3>Рекомендованные события</h3>
+    {% if p.recommended_events %}
+      <ul>
+        {% for e in p.recommended_events %}
+          <li>{{ e.title }} — {{ e.city }}, {{ e.date }} <span class="muted">(релевантность: {{ e.fit_score }})</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Подходящих событий не найдено.</p>
+    {% endif %}
+  </section>
+
+  <!-- Новый блок: Бизнес-профиль по разделам -->
+  {% if p.business_brief %}
+  <section>
+    <h3>Бизнес-профиль (структура для маркетолога)</h3>
+    {% for block, points in p.business_brief.items() %}
+      <div class="brief-block">
+        <h4>{{ block }}</h4>
+        <ul>
+          {% for t in points %}
+            <li>{{ t }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section>
+    <h3>Готовое письмо</h3>
+    <p><strong>Тема:</strong> {{ p.offer_email_subject }}</p>
+    <pre class="email">{{ p.offer_email_body }}</pre>
+
+    {% if p.company.manager.email %}
+      <a class="button" href="mailto:{{
+          p.company.manager.email
+        }}?subject={{ p.offer_email_subject | urlencode }}&body={{ p.offer_email_body | urlencode }}">Открыть в почтовом клиенте</a>
+    {% else %}
+      <p class="muted">Email управляющего не указан.</p>
+    {% endif %}
+  </section>
+
+  <footer class="muted">
+    Управляющий: {{ p.company.manager.full_name or "—" }} • {{ p.company.manager.position or "—" }} • {{ p.company.manager.email or "—" }}
+  </footer>
+</article>
+{% endblock %}
